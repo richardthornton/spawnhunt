@@ -1,3 +1,17 @@
+## v6.0.0
+
+SpawnHunt is now on Minecraft 26.4 "Deep Freeze", and the hunt pool grows from 1,530 to 1,557 targets. Bring a Silk Touch pickaxe for brittle ice, and good luck finding an igloo basement for the flurry disc...
+
+### Added
+
+- Support for Minecraft Java Edition 26.4
+- 27 new 26.4 items in the hunt pool: icicles, ice crystals and brittle ice from the Ice Caves, the calcite, packed ice brick and snow brick building sets, chiseled soulshale, the Frostbite's ice balls, and the "flurry" music disc
+
+### Improved
+
+- **Updated requirements** - now needs Fabric Loader 0.20.0+ and Fabric API 0.169.4+26.4. Both are new downloads if you are coming from 26.3.
+- Server commands and tab completion moved to the new 26.4 command system, so `/spawnhunt` keeps working for every player on a 26.4 server
+
 ## v5.1.0
 
 SpawnHunt now runs on the final Minecraft 26.3 release rather than a snapshot build. The item pool is unchanged at 1,530 targets - every 26.3 item already shipped in v5.0.0 - so this is a compatibility and requirements update.
