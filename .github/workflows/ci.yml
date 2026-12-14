@@ -1,0 +1,39 @@
+name: CI
+
+# Builds the mod on every pull request. The "Protect main" ruleset on the default branch
+# requires a status named "check" from GitHub Actions, so the job id below must stay
+# `check`: rename it and every PR into dev waits forever for a check that never reports.
+#
+# This is also the first place a PR is compiled at all: before it, the only build ran
+# on the merge to main, inside the release workflow.
+
+on:
+  pull_request:
+  push:
+    branches: [dev]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # A cold Loom cache downloads and merges the Minecraft jars; a warm build takes under a minute.
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Same JDK as release.yml, so a green check means the release build compiles too.
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+
+      - name: Build with Gradle
+        run: ./gradlew build
