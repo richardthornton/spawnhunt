@@ -6,7 +6,6 @@ import com.spawnhunt.network.ClientHuntState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.DeltaTracker;
 import com.spawnhunt.data.ItemPool;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -45,7 +44,7 @@ public class HuntHudRenderer {
         bestTimeDirty = true;
     }
 
-    public static void extractRenderState(GuiGraphicsExtractor context, DeltaTracker deltaTracker) {
+    public static void extractRenderState(GuiGraphicsExtractor context) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
 

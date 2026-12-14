@@ -215,7 +215,7 @@ public class SpawnHuntScreen extends Screen {
             // Play click sound for each intermediate item (not the final reveal)
             if (!isFinal) {
                 Minecraft.getInstance().getSoundManager()
-                        .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f));
+                        .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             }
 
             // Stop rolling when we reach the final item
@@ -234,7 +234,11 @@ public class SpawnHuntScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        // 26.4: the extractor carries the mouse position; it is no longer passed in.
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+
         // Deferred roll start (sound manager not available in constructor)
         if (rollPending) {
             rollPending = false;
@@ -247,7 +251,7 @@ public class SpawnHuntScreen extends Screen {
         // Dark background
         context.fill(0, 0, this.width, this.height, 0xC0000000);
 
-        super.extractRenderState(context, mouseX, mouseY, delta);
+        super.extractRenderState(context);
 
         int centerX = this.width / 2;
         int topY = (this.height - TOTAL_HEIGHT) / 2;
