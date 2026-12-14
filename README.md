@@ -22,22 +22,23 @@
 
 ## Features
 
-- **1,530 target items** — every survival-obtainable item in the game, including the 26.3 poplar wood set, cushions, wool/concrete stairs and slabs, and the new structure maps
+- **1,557 target items** — every survival-obtainable item in the game, including the 26.4 Deep Freeze additions: icicles, ice crystals, brittle ice, the calcite, packed ice brick and snow brick building sets, ice balls, and the "flurry" music disc
 - **Singleplayer** — built-in timer with pause awareness, saved run history and best times per item, hardcore mode
 - **Multiplayer** — server commands, automatic inventory scanning, works with vanilla clients
 - **Zero setup** — singleplayer worlds created with a single click; multiplayer via one command
 
 ## Requirements
 
-- Minecraft Java Edition 26.3
-- [Fabric Loader](https://fabricmc.net/) 0.19.0+ (built and tested against 0.19.5)
-- [Fabric API](https://modrinth.com/mod/fabric-api) 0.160.7+26.3 or newer
+- Minecraft Java Edition 26.4
+- [Fabric Loader](https://fabricmc.net/) 0.20.0+ (built and tested against 0.20.1)
+- [Fabric API](https://modrinth.com/mod/fabric-api) 0.169.4+26.4 or newer
 - Java 25+
 
 ## Minecraft Version Support
 
 | Minecraft | SpawnHunt |
 |-----------|-----------|
+| 26.4 | 6.x |
 | 26.3 | 5.x |
 | 26.2 | 4.x |
 | 26.1 | 3.x |
@@ -48,7 +49,7 @@ Older versions remain available on the [releases page](https://github.com/richar
 ## Installation
 
 ### Client (singleplayer + enhanced multiplayer HUD)
-1. Install Fabric Loader and Fabric API for Minecraft 26.3
+1. Install Fabric Loader and Fabric API for Minecraft 26.4
 2. Drop the `spawnhunt` jar into your `mods` folder
 3. Launch the game — the **SpawnHunt** button appears on the title screen
 

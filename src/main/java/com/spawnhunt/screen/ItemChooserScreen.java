@@ -97,8 +97,8 @@ public class ItemChooserScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
         context.centeredText(this.getFont(), this.title, this.width / 2, 8, 0xFFFFFF);
         selectButton.active = itemList.getSelected() != null;
     }
@@ -151,7 +151,7 @@ public class ItemChooserScreen extends Screen {
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float delta) {
+            public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
                 int x = this.getContentX();
                 int y = this.getContentY();
                 context.item(stack, x + 2, y + 1);
