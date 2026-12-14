@@ -8,8 +8,8 @@ import com.spawnhunt.data.HuntState;
 import com.spawnhunt.data.ServerHuntState;
 import com.spawnhunt.event.ServerHuntManager;
 import net.minecraft.commands.arguments.IdentifierArgument;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.world.item.Item;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.commands.Commands;
@@ -22,7 +22,10 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class SpawnHuntCommand {
 
-    private static final SuggestionProvider<CommandSourceStack> ITEM_SUGGESTIONS = (context, builder) -> {
+    // 26.4 serializes the command tree with codecs, so a bare Brigadier lambda here (or in
+    // .requires) passes compilation but fails once the tree is sent to a player. Suggestions
+    // must be wrapped as server-only, and requirements must be a PermissionProviderCheck.
+    private static final SuggestionProvider<CommandSourceStack> ITEM_SUGGESTIONS = SuggestionProviders.serverOnly((server, context, builder) -> {
         String remaining = builder.getRemaining().toLowerCase();
         for (Item item : ItemPool.getPool()) {
             String id = BuiltInRegistries.ITEM.getKey(item).toString();
@@ -31,22 +34,22 @@ public class SpawnHuntCommand {
             }
         }
         return builder.buildFuture();
-    };
+    });
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("spawnhunt")
                 .then(Commands.literal("start")
-                        .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("random")
                                 .executes(SpawnHuntCommand::startRandom))
                         .then(Commands.argument("item", IdentifierArgument.id())
                                 .suggests(ITEM_SUGGESTIONS)
                                 .executes(SpawnHuntCommand::startSpecific)))
                 .then(Commands.literal("stop")
-                        .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(SpawnHuntCommand::stop))
                 .then(Commands.literal("restart")
-                        .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(SpawnHuntCommand::restartRandom)
                         .then(Commands.argument("item", IdentifierArgument.id())
                                 .suggests(ITEM_SUGGESTIONS)

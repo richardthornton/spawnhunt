@@ -1,14 +1,16 @@
 # SpawnHunt
 
-A Fabric mod for Minecraft Java Edition 26.3.
+A Fabric mod for Minecraft Java Edition 26.4.
 Speedrun-style scavenger hunt: find and collect a random survival-obtainable block as fast as possible.
 Supports both singleplayer (client-side) and multiplayer (server-side commands + HUD sync).
 
 ## Testing Environment
 
+- **26.4 instance:** not created yet. Make one in PrismLauncher alongside the 26.3 instance
+  (MC 26.4, Fabric Loader 0.20.1+, Fabric API 0.169.4+26.4) — same layout as below.
 - **26.3 instance (Windows, PrismLauncher):**
-  `C:\Users\richa\AppData\Roaming\PrismLauncher\instances\26.3` — the current test instance
-  (MC 26.3, Fabric Loader 0.19.5, Java 25). **Prism puts the game directory at `minecraft/`,
+  `C:\Users\richa\AppData\Roaming\PrismLauncher\instances\26.3` — kept for 26.3 regression
+  checks (MC 26.3, Fabric Loader 0.19.5, Java 25). **Prism puts the game directory at `minecraft/`,
   not `.minecraft/`**, so mods go in `<instance>/minecraft/mods/`. Launch it from the CLI with
   `prismlauncher.exe --launch 26.3` and read `minecraft/logs/latest.log`.
 - **26.2 instances (older, MultiMC):** `/Applications/MultiMC.app/Data/instances/Family 26.2/.minecraft`
@@ -21,7 +23,7 @@ Supports both singleplayer (client-side) and multiplayer (server-side commands +
   `fabric.mod.json` declares that floor, so Fabric refuses to load with a clear message
   instead of dying on a `NoSuchMethodError` mid-game.
 - Built `.jar` goes into the `mods/` folder of that instance
-- Requires Fabric Loader + Fabric API for MC 26.3
+- Requires Fabric Loader + Fabric API for MC 26.4
 - **No MultiMC instance needed for a smoke test:** `./gradlew runServer` boots a headless
   dev server with the mod loaded (accept the EULA once in `run/eula.txt`). That exercises
   the common entrypoint, `/spawnhunt`, the item pool against the real registry, and
@@ -62,12 +64,12 @@ com.spawnhunt
 
 ## Tech Stack
 
-- **Build:** Gradle 9.5.1 + Fabric Loom 1.17.19 (`net.fabricmc.fabric-loom` — no-remap for unobfuscated MC)
+- **Build:** Gradle 9.8.0 + Fabric Loom 1.19.7 (`net.fabricmc.fabric-loom` — no-remap for unobfuscated MC)
 - **Java:** JDK 25 **or newer** — Gradle itself must run on it. Compilation pins `options.release = 25`,
   so a newer JDK (26 etc.) is fine and no JDK 25 install is required. `settings.gradle` fails fast with
   the fix if the JVM is too old.
-- **Dependencies:** fabric-loader 0.19.5, fabric-api 0.160.7+26.3
-- **Mappings:** None (MC 26.3 is unobfuscated — uses Mojang official names directly)
+- **Dependencies:** fabric-loader 0.20.1, fabric-api 0.169.4+26.4
+- **Mappings:** None (MC 26.4 is unobfuscated — uses Mojang official names directly)
 - **Language:** Java
 
 ## Build Commands
@@ -203,6 +205,43 @@ villager_trade}` says how each one is obtained. Diff two client jars to get the 
 - [x] H6 Composite payload codecs (`Identifier.STREAM_CODEC`, symmetric string bounds)
 - [x] H7 Hygiene (vanilla broadcast, stale armed-hunt guard on the title screen)
 
+### Phase 26.4 — Port to Minecraft 26.4 "Deep Freeze"
+- [x] R1 Toolchain bump (MC 26.4 release, fabric-loader 0.20.1, fabric-api 0.169.4+26.4,
+      Loom 1.17.19 → 1.19.7, Gradle 9.5.1 → 9.8.0 — Fabric's 26.4 post names Loom 1.19 and
+      Gradle 9.8.0; Loom 1.20 had shipped two days earlier and was passed over)
+- [x] R2 `fabric.mod.json`: predicate `~26.4-`, and the loader floor raised `>=0.19.0` →
+      `>=0.20.0`. Fabric API 0.169 itself requires loader 0.20, so the old floor was a
+      promise nothing could keep; raising it makes SpawnHunt's own error message honest.
+- [x] R3 GUI signature changes (see API Notes) — screens, list entries, HUD element, UI sound
+- [x] R4 Command tree rework — permission checks and suggestion provider (see API Notes)
+- [x] R5 Verify mixin targets and the access widener still resolve against 26.4 (all unchanged)
+- [x] R6 Audit the 28 new items for survival obtainability (no exclusions needed — see below)
+- [x] R7 Headless `runServer` smoke test on the 26.4 release — start/status/restart/stop from
+      the console, including a 26.4 item (`music_disc_flurry`)
+- [x] R7b Dev client (`./gradlew runClient --args="--quickPlaySingleplayer <world>"`, with
+      the `runServer` world copied into `run/saves/`) — client entrypoint and mixins load, the
+      pool logs 1557 from the live registry, and joining sends the reworked command tree to a
+      client without error. Quick Play skips the title screen, so it is a fast way to reach
+      the one thing a dedicated-server boot cannot test: command tree serialization.
+- [ ] R8 Hands-on client test (title screen button, selection screen roll + sound, item list,
+      world creation, HUD, win, `/spawnhunt` tab completion in multiplayer)
+- [ ] R9 Watch 26.4.1 — `26.4.1-rc-1` is out and Fabric API already publishes `+26.4.1`
+      builds. `~26.4-` already matches 26.4.1, so it should need no release of its own, but
+      re-run the item diff against it when it ships.
+
+**The 26.4 item audit.** 28 items added since 26.3, none removed, and no recipe, loot table
+or trade file was removed either. `frostbite_spawn_egg` is caught by the `_spawn_egg` rule,
+so 27 enter the pool: 1530 → 1557. `ItemPool.EXCLUDED` is untouched:
+
+- Calcite set (pillar, stairs/slab/wall, polished, polished bricks and their variants),
+  packed ice bricks + chiseled packed ice, snow bricks — craftable / stonecutter.
+- `chiseled_soulshale` — block drop and ancient city chest loot.
+- `icicle`, `ice_crystal` — drop themselves, generated by the Ice Caves features.
+- `brittle_ice` — **Silk Touch only** (like regular ice), generated by `ice_crevasse`.
+- `ice_ball` — Frostbite drop; Frostbites spawn in nine snowy/frozen biomes.
+- `music_disc_flurry` — `chests/igloo_chest` only, in its own guaranteed pool, so every
+  igloo *basement* has one. The slow one of the set, comparable to the cartographer maps.
+
 ## Key Design Decisions
 
 - **State is not persisted** — exiting the world ends the hunt. Crash = hunt over.
@@ -232,7 +271,7 @@ villager_trade}` says how each one is obtained. Diff two client jars to get the 
   anything not reset leaks into the next world.
 - **Vanilla client support** — players without the mod see action bar messages during active hunts and chat messages for start/stop/win events.
 - **Multiplayer commands** require OP level 2 (GAMEMASTERS); `/spawnhunt status` is available to all players.
-- **Pre-world item rendering** — MC 26.3 binds item components (including `ITEM_MODEL`) during world load, but the selection screen runs pre-world. `ItemPool.ensureComponentsBound()` binds a minimal `DataComponentMap` with `ITEM_MODEL` set to the item's registry ID so `ItemStack` creation and rendering works on the title screen. Vanilla overwrites with full data-driven components during world load.
+- **Pre-world item rendering** — MC 26.4 binds item components (including `ITEM_MODEL`) during world load, but the selection screen runs pre-world. `ItemPool.ensureComponentsBound()` binds a minimal `DataComponentMap` with `ITEM_MODEL` set to the item's registry ID so `ItemStack` creation and rendering works on the title screen. Vanilla overwrites with full data-driven components during world load.
 - **Display names** use `Component.translatable(item.getDescriptionId())` instead of `ItemStack.getHoverName()` to avoid creating ItemStacks for name resolution (safe pre-world).
 
 ## Key Risks
@@ -261,6 +300,34 @@ The release flow:
 5. Merge the release branch back into `dev` yourself — this is deliberately not automated.
 
 Only a merged `release/*` branch cuts a release; a `dev`/`hotfix` merge to `main` builds nothing.
+
+## API Notes (MC 26.4)
+
+Unlike 26.2 → 26.3, the 26.3 → 26.4 port needed source changes. Fabric's 26.4 post
+(fabricmc.net/2026/12/08/264.html) and the NeoForged 26.4 primer are the references.
+
+- **GUI methods lost their mouse/delta parameters.** `Screen.extractRenderState(GuiGraphicsExtractor)`,
+  `AbstractSelectionList.Entry.extractContent(GuiGraphicsExtractor, boolean hovered)`, and
+  Fabric's `HudElement.extractRenderState(GuiGraphicsExtractor)` (`DeltaTracker` moved to an
+  optional `update(DeltaTracker)` default). Read the mouse from `context.mouseX()/mouseY()`
+  and the partial tick from `context.partialTicks()`.
+- `SimpleSoundInstance.forUI` takes a `Holder<SoundEvent>` now: `forUI(holder)` is pitch 1.0 /
+  volume 0.25 (what `forUI(event, 1.0f)` was), `forUI(holder, pitch, volume)` for the rest.
+- **Commands are serialized through codecs** (`CommandBox`/`SuggestionBox`). Bare Brigadier
+  lambdas still *compile* in `.requires` and `.suggests` but fail once the tree is sent to a
+  player, so a dedicated-server boot alone won't catch them:
+  - `.requires(...)` must be a `PermissionProviderCheck` —
+    `Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)`. The old
+    `Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)` lambda is gone from our code.
+  - Custom suggestions must be `SuggestionProviders.serverOnly((server, ctx, builder) -> …)`
+    (or a registered `SerializableCustomSuggestion`).
+  - Brigadier's own argument types need vanilla equivalents (`StringArgumentType` →
+    `StringArgument` etc.). We only use vanilla `IdentifierArgument`, so nothing changed there.
+- Fabric API removed `ArgumentTypeRegistry`, `BlockEntityRendererRegistry`,
+  `EntityRendererRegistry` and `PoiHelper` (none used here).
+- Unchanged: every mixin target and the access widener, the pre-world component path
+  (`Item.builtInRegistryHolder()` still deprecated and present), payload/codec APIs,
+  `HudElementRegistry`, `WorldCreationUiState`.
 
 ## API Notes (MC 26.3)
 
@@ -342,4 +409,4 @@ Carried over from 26.1 (still current):
 ## Conventions
 
 - Keep mixin surface area minimal to reduce breakage on MC updates.
-- Target MC 26.3, use only stable Fabric API modules.
+- Target MC 26.4, use only stable Fabric API modules.
