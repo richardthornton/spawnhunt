@@ -16,7 +16,7 @@
 
 ## Now on Minecraft 26.4 "Deep Freeze"
 
-SpawnHunt is built against the **26.4 release**, and the hunt pool has grown from 1,530 to **1,557 targets**. All 27 new survival-obtainable 26.4 items are in: icicles, ice crystals and brittle ice from the new Ice Caves, the calcite, packed ice brick and snow brick building sets, chiseled soulshale, the Frostbite's ice balls, and the "flurry" music disc.
+SpawnHunt is built against the **26.4 release** and also runs on **26.4.1** with the same download. The hunt pool has grown from 1,530 to **1,557 targets**. All 27 new survival-obtainable 26.4 items are in: icicles, ice crystals and brittle ice from the new Ice Caves, the calcite, packed ice brick and snow brick building sets, chiseled soulshale, the Frostbite's ice balls, and the "flurry" music disc.
 
 Bring a Silk Touch pickaxe for `brittle_ice`, the same as regular ice. And `music_disc_flurry` comes only from igloo basement chests, which is a long run if you can't find an igloo with a basement.
 
@@ -47,9 +47,9 @@ Bring a Silk Touch pickaxe for `brittle_ice`, the same as regular ice. And `musi
 
 ## Requirements
 
-- Minecraft Java Edition **26.4**
+- Minecraft Java Edition **26.4** or **26.4.1**
 - [Fabric Loader](https://fabricmc.net/) **0.20.0+** (built and tested against 0.20.1)
-- [Fabric API](https://modrinth.com/mod/fabric-api) **0.169.4+26.4** or newer
+- [Fabric API](https://modrinth.com/mod/fabric-api) **0.169.4** or newer, in the build for your Minecraft version (`+26.4` or `+26.4.1`)
 - Java **25+**
 
 Fabric API is a separate download — if you're upgrading from 26.3, update Fabric Loader and Fabric API too, or SpawnHunt will refuse to load.
@@ -58,7 +58,7 @@ Fabric API is a separate download — if you're upgrading from 26.3, update Fabr
 
 | Minecraft | SpawnHunt |
 |-----------|-----------|
-| 26.4 | 6.x |
+| 26.4, 26.4.1 | 6.x |
 | 26.3 | 5.x |
 | 26.2 | 4.x |
 | 26.1 | 3.x |
@@ -70,13 +70,13 @@ Older versions stay available on the Versions tab; they're no longer updated.
 
 ### Client (singleplayer + multiplayer HUD)
 
-1. Install Fabric Loader and Fabric API for Minecraft 26.4
+1. Install Fabric Loader and Fabric API for your Minecraft version (26.4 or 26.4.1)
 2. Drop the `spawnhunt` jar into your `mods` folder
 3. Launch the game — the **SpawnHunt** button appears on the title screen
 
 ### Server (multiplayer)
 
-1. Install Fabric Loader and Fabric API on your server
+1. Install Fabric Loader and Fabric API on your server — players must be on the same Minecraft version as the server, since 26.4 and 26.4.1 can't join each other
 2. Drop the `spawnhunt` jar into the server's `mods` folder
 3. Start the server — `/spawnhunt` commands are available to OPs
 
