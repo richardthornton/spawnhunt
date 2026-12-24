@@ -1,3 +1,12 @@
+## v6.0.1
+
+SpawnHunt now officially supports Minecraft 26.4.1. One download covers both 26.4 and 26.4.1, and the hunt pool is unchanged at 1,557 targets. If you already have v6.0.0, it runs on 26.4.1 too - there are no gameplay changes in this update.
+
+### Improved
+
+- **Confirmed support for Minecraft 26.4.1** - checked against the 26.4.1 release: item pool, server commands, and loading into a singleplayer world
+- **Clearer requirements** - Fabric API 0.169.4 or newer, using the build that matches your Minecraft version (`+26.4` or `+26.4.1`). In multiplayer, players and the server must be on the same Minecraft version, because 26.4 and 26.4.1 can't join each other.
+
 ## v6.0.0
 
 SpawnHunt is now on Minecraft 26.4 "Deep Freeze", and the hunt pool grows from 1,530 to 1,557 targets. Bring a Silk Touch pickaxe for brittle ice, and good luck finding an igloo basement for the flurry disc...
