@@ -1,6 +1,6 @@
 # SpawnHunt
 
-A Fabric mod for Minecraft Java Edition 26.4.
+A Fabric mod for Minecraft Java Edition 26.4 (built against 26.4, also runs on 26.4.1).
 Speedrun-style scavenger hunt: find and collect a random survival-obtainable block as fast as possible.
 Supports both singleplayer (client-side) and multiplayer (server-side commands + HUD sync).
 
@@ -23,7 +23,7 @@ Supports both singleplayer (client-side) and multiplayer (server-side commands +
   `fabric.mod.json` declares that floor, so Fabric refuses to load with a clear message
   instead of dying on a `NoSuchMethodError` mid-game.
 - Built `.jar` goes into the `mods/` folder of that instance
-- Requires Fabric Loader + Fabric API for MC 26.4
+- Requires Fabric Loader + Fabric API for MC 26.4 or 26.4.1 (the Fabric API build must match the MC version)
 - **No MultiMC instance needed for a smoke test:** `./gradlew runServer` boots a headless
   dev server with the mod loaded (accept the EULA once in `run/eula.txt`). That exercises
   the common entrypoint, `/spawnhunt`, the item pool against the real registry, and
@@ -225,9 +225,22 @@ villager_trade}` says how each one is obtained. Diff two client jars to get the 
       the one thing a dedicated-server boot cannot test: command tree serialization.
 - [ ] R8 Hands-on client test (title screen button, selection screen roll + sound, item list,
       world creation, HUD, win, `/spawnhunt` tab completion in multiplayer)
-- [ ] R9 Watch 26.4.1 — `26.4.1-rc-1` is out and Fabric API already publishes `+26.4.1`
-      builds. `~26.4-` already matches 26.4.1, so it should need no release of its own, but
-      re-run the item diff against it when it ships.
+- [x] R9 Check 26.4.1 (released 2026-12-17) — no source change, version bump or release needed;
+      the published `spawnhunt-6.0.0.jar` runs on it as-is (see below)
+
+**26.4.1 compatibility.** Checked 2026-12-24 with Fabric Loader 0.20.1 and Fabric API 0.170.1+26.4.1:
+
+- The client jar diff shows no items, recipes, loot tables or trades changed, so the pool stays
+  at 1557. The mixin target classes are byte-identical to 26.4.
+- The source builds unmodified against 26.4.1, and its class files match the released jar's.
+- The released jar passed start/status/restart/stop on a dedicated 26.4.1 server, and a 26.4.1
+  dev client joined a singleplayer world. The hands-on checks in R8 are still open.
+- **Keep `minecraft_version=26.4` and `fabric_version=0.169.4+26.4`.** `fabric_version` is also the
+  floor in `fabric.mod.json`, and 0.169.4 is the last Fabric API published for 26.4 (as of the
+  check), so raising it locks out 26.4 players.
+- The network protocol changed (778 → 779), so 26.4 and 26.4.1 clients and servers can't mix.
+- For the R7b Quick Play launch, set `onboardAccessibility:false` in `run/options.txt` first, or
+  the client waits on the accessibility screen and never joins the world.
 
 **The 26.4 item audit.** 28 items added since 26.3, none removed, and no recipe, loot table
 or trade file was removed either. `frostbite_spawn_egg` is caught by the `_spawn_egg` rule,
@@ -409,4 +422,4 @@ Carried over from 26.1 (still current):
 ## Conventions
 
 - Keep mixin surface area minimal to reduce breakage on MC updates.
-- Target MC 26.4, use only stable Fabric API modules.
+- Target MC 26.4 and 26.4.1 (build against 26.4), use only stable Fabric API modules.

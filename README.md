@@ -29,16 +29,16 @@
 
 ## Requirements
 
-- Minecraft Java Edition 26.4
+- Minecraft Java Edition 26.4 or 26.4.1
 - [Fabric Loader](https://fabricmc.net/) 0.20.0+ (built and tested against 0.20.1)
-- [Fabric API](https://modrinth.com/mod/fabric-api) 0.169.4+26.4 or newer
+- [Fabric API](https://modrinth.com/mod/fabric-api) 0.169.4 or newer, in the build for your Minecraft version (`+26.4` or `+26.4.1`)
 - Java 25+
 
 ## Minecraft Version Support
 
 | Minecraft | SpawnHunt |
 |-----------|-----------|
-| 26.4 | 6.x |
+| 26.4, 26.4.1 | 6.x |
 | 26.3 | 5.x |
 | 26.2 | 4.x |
 | 26.1 | 3.x |
@@ -49,12 +49,12 @@ Older versions remain available on the [releases page](https://github.com/richar
 ## Installation
 
 ### Client (singleplayer + enhanced multiplayer HUD)
-1. Install Fabric Loader and Fabric API for Minecraft 26.4
+1. Install Fabric Loader and Fabric API for your Minecraft version (26.4 or 26.4.1)
 2. Drop the `spawnhunt` jar into your `mods` folder
 3. Launch the game — the **SpawnHunt** button appears on the title screen
 
 ### Server (multiplayer)
-1. Install Fabric Loader and Fabric API on your server
+1. Install Fabric Loader and Fabric API on your server — players must be on the same Minecraft version as the server, since 26.4 and 26.4.1 can't join each other
 2. Drop the `spawnhunt` jar into the server's `mods` folder
 3. Start the server — `/spawnhunt` commands are available to OPs
 
